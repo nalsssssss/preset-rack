@@ -154,6 +154,19 @@
   .tp-time .cur{ color:var(--wave); }
   .tp-play:focus-visible, .tp-wave:focus-visible, .tp-toggle button:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
 
+  /* CATÁLOGO — botones de grupo (Todos / Conocidos / Under) */
+  .chips{ display:flex; gap:10px; margin:-6px 0 28px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chip{ font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; padding:9px 16px; border-radius:999px; border:1px solid var(--line); background:rgba(14,14,14,0.6); color:var(--mute); cursor:pointer; white-space:nowrap; transition:background .2s ease, color .2s ease, border-color .2s ease; }
+  .chip b{ font-weight:700; opacity:.6; margin-left:6px; }
+  .chip:hover{ color:var(--ink); border-color:rgba(255,255,255,0.35); }
+  .chip.active{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .chip:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+  .chips-empty{ color:var(--mute); font-size:12.5px; padding:6px 2px 18px; }
+  .mod.is-hidden{ display:none; }
+  @keyframes modIn{ from{ opacity:0; transform:translateY(10px) scale(.97); } to{ opacity:1; transform:none; } }
+  .mod.enter{ animation:modIn .4s cubic-bezier(.2,.7,.3,1) both; animation-delay:calc(var(--d, 0) * 28ms); }
+
   /* CATÁLOGO — vúmetros analógicos con la foto del artista como cara del dial */
   .mod-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:26px 14px; }
   .mod{ display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; cursor:pointer; }
@@ -197,6 +210,7 @@
     .mod-name{ font-size:12.5px; }
   }
   @media (prefers-reduced-motion:reduce){
+    .mod.enter{ animation:none; }
     .vu, .vu-img, .vu-needle, .vu-glow, .vu-led, .vu-slot{ transition:none; }
     .mod:hover .vu{ transform:none; }
   }
@@ -245,8 +259,14 @@
 <section class="rack" id="rack">
   <div class="rack-head">
     <h2>Catálogo — $12.000 c/u</h2>
-    <span class="mono" id="count">23 presets</span>
+    <span class="mono" id="count">25 presets</span>
   </div>
+  <div class="chips" id="chips" role="tablist" aria-label="Filtrar el catálogo">
+    <button type="button" class="chip active" role="tab" aria-selected="true" data-f="all">Todos <b></b></button>
+    <button type="button" class="chip" role="tab" aria-selected="false" data-f="known">Conocidos <b></b></button>
+    <button type="button" class="chip" role="tab" aria-selected="false" data-f="under">Under <b></b></button>
+  </div>
+  <p class="chips-empty mono" id="chipsEmpty" hidden>Todavía no hay presets en este grupo.</p>
   <div id="list" class="mod-grid"></div>
 </section>
 
@@ -295,6 +315,7 @@
 
 <script>
   const presets = [
+    "AFKGOAT", "SLIMESANTI",
     "CEROASTERISCO", "ENZOCEROBULTO", "ONEY1", "SALAS FLACO", "JOSHU JOSHU", 
     "ROJUU (salsa valentina)", "OSAMASON/NETTSPEND", "SARAMALACARA x CAPOXXO", 
     "ZELL 2.0", "STARBOY/GUNNR", "NEW JAZZ (underaiki)", "TURROBABY", 
@@ -509,8 +530,20 @@
     probe.src = 'img/' + slug(name) + '.' + IMG_EXTS[0];
   }
 
-  presets.forEach((name, i) => {
+  // Grupos del catálogo: CONOCIDOS = los artistas más conocidos; todo lo demás va en UNDER.
+  // Para mover a alguien de grupo alcanza con agregar o sacar su nombre (tal cual está en la lista de arriba) de esta línea.
+  const CONOCIDOS = [
+    "LIL PEEP (your favorite dress)", "ROJUU (salsa valentina)", "ROJUU (melasuda)", "OSAMASON/NETTSPEND",
+    "ZELL", "ZELL 2.0", "SARAMALACARA x CAPOXXO", "SARAMALACARA", "NEW JAZZ (underaiki)", "SWAGGERBOYZ",
+    "HYPERPOP (CAPOXXO)", "PLUGGNB", "ONEY1", "DETROIT (mechayrxmeo)", "GLOOSITO (DETROIT)"
+  ];
+  const NUEVOS = ["AFKGOAT", "SLIMESANTI"];   // lo último que subiste: en "Todos" salen primero
+  const isKnown = n => CONOCIDOS.includes(n);
+  const ORDERED = NUEVOS.concat(presets.filter(n => isKnown(n) && !NUEVOS.includes(n)), presets.filter(n => !isKnown(n) && !NUEVOS.includes(n)));   // "Todos": nuevos, conocidos, under
+
+  ORDERED.forEach((name, i) => {
     const card = document.createElement('div');
+    card.dataset.group = isKnown(name) ? 'known' : 'under';
     card.className = 'mod';
     card.style.setProperty('--lv', (-8 + (i * 7) % 33) + 'deg');   // hasta dónde sube la aguja al activarse
     card.innerHTML = '<div class="vu"></div>' +
@@ -534,6 +567,25 @@
     card.addEventListener('click', () => toggleCombo(name));
     list.appendChild(card);
   });
+
+  // Botones Todos / Conocidos / Under: filtran con una entrada suave de las tarjetas
+  const chips = Array.from(document.querySelectorAll('#chips .chip'));
+  const chipsEmpty = document.getElementById('chipsEmpty'), countEl = document.getElementById('count');
+  const catCards = Array.from(list.children);
+  chips.forEach(b => { b.querySelector('b').textContent = catCards.filter(c => b.dataset.f === 'all' || c.dataset.group === b.dataset.f).length; });
+  function applyFilter(f) {
+    chips.forEach(b => { const on = b.dataset.f === f; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    let k = 0;
+    catCards.forEach(c => {
+      const show = f === 'all' || c.dataset.group === f;
+      c.classList.toggle('is-hidden', !show);
+      c.classList.remove('enter');
+      if (show) { void c.offsetWidth; c.style.setProperty('--d', k++); c.classList.add('enter'); }
+    });
+    countEl.textContent = k + (k === 1 ? ' preset' : ' presets');
+    chipsEmpty.hidden = k !== 0;
+  }
+  chips.forEach(b => b.addEventListener('click', () => applyFilter(b.dataset.f)));
 
 
   comboBarBtn.addEventListener('click', () => {
@@ -801,8 +853,8 @@
       function frame(t) {
         const dt = Math.min(0.05, (t - last) / 1000 || 0);
         last = t;
-        const busy = hoverOn || focusOn || t < holdUntil || modal.classList.contains('active') || rows.some(isPlaying);
-        const target = busy ? 0 : SPEED;
+        const busy = hoverOn || focusOn || t < holdUntil || modal.classList.contains('active');   // frena del todo
+        const target = busy ? 0 : (rows.some(isPlaying) ? SPEED * 0.25 : SPEED);                    // con audio: sigue, pero lento
         vel += (target - vel) * (1 - Math.exp(-dt * 5));   // frena y arranca sin tirones
         if (target === 0 && vel < 0.05) vel = 0;
         offset -= vel * dt;
