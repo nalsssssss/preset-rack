@@ -512,10 +512,14 @@
     '</svg>';
   }
 
-  // Foto del artista dentro del dial (prueba jpg, png y webp; si ninguna existe queda el placeholder con iniciales)
+  // Foto del artista dentro del dial. Busca img/<nombre>.jpg|png|webp y, por si la carpeta se subió mal a GitHub,
+  // también al lado del index.html y dentro de img/img/. Si no encuentra nada queda el placeholder con las iniciales.
+  const IMG_BASES = ['img/', '', 'img/img/'];
   function attachPhoto(card, name) {
     const photo = card.querySelector('.vu-photo');
-    let tries = 0;
+    const urls = [];
+    IMG_BASES.forEach(b => IMG_EXTS.forEach(e => urls.push(b + slug(name) + '.' + e)));
+    let k = 0;
     const probe = new Image();
     probe.onload = () => {
       const im = document.createElementNS(NS, 'image');
@@ -526,8 +530,8 @@
       im.setAttribute('preserveAspectRatio', 'xMidYMin slice');
       photo.appendChild(im);
     };
-    probe.onerror = () => { tries++; if (tries < IMG_EXTS.length) probe.src = 'img/' + slug(name) + '.' + IMG_EXTS[tries]; };
-    probe.src = 'img/' + slug(name) + '.' + IMG_EXTS[0];
+    probe.onerror = () => { k++; if (k < urls.length) probe.src = urls[k]; };
+    probe.src = urls[0];
   }
 
   // Grupos del catálogo: CONOCIDOS = los artistas más conocidos; todo lo demás va en UNDER.
