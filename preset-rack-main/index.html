@@ -199,8 +199,8 @@
   .top-track{ display:flex; flex-wrap:wrap; justify-content:center; gap:34px 24px; }
   .top-track .mod{ width:170px; }
   .top-track.is-marquee{ display:block; position:relative; width:100%; margin:0 auto; padding-top:8px; overflow:hidden; overflow:clip;
-    -webkit-mask-image:linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%);
-            mask-image:linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%); }
+    -webkit-mask-image:linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
+            mask-image:linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%); }
   .top-track.is-marquee .mod{ position:absolute; top:8px; left:0; will-change:transform; }
   .mod-top .tp{ width:100%; max-width:170px; }
   .mod-top .tp-meta{ flex-wrap:wrap; justify-content:center; gap:6px 10px; }
@@ -251,7 +251,7 @@
     <h2>MI TOP 4</h2>
     <span class="mono">antes / después</span>
   </div>
-  <p class="top4-desc">Este es, a mi parecer, el top 4 de las mezclas. Cada artista tiene lo suyo, jeje (las grabaciones se hicieron con un "hyperx solocast."</p>
+  <p class="top4-desc">Este es, a mi parecer, el top 4 de las mezclas. Cada artista tiene lo suyo, jeje (las grabaciones se hicieron con un "hyperx solocast"</p>
   <div id="topList" class="top-track"></div>
 </section>
 
@@ -535,7 +535,7 @@
   const CONOCIDOS = [
     "LIL PEEP (your favorite dress)", "ROJUU (salsa valentina)", "ROJUU (melasuda)", "OSAMASON/NETTSPEND",
     "ZELL", "ZELL 2.0", "SARAMALACARA x CAPOXXO", "SARAMALACARA", "NEW JAZZ (underaiki)", "SWAGGERBOYZ",
-    "HYPERPOP (CAPOXXO)", "PLUGGNB", "ONEY1", "DETROIT (mechayrxmeo)", "GLOOSITO (DETROIT)"
+    "HYPERPOP (CAPOXXO)", "PLUGGNB", "ONEY1", "DETROIT (mechayrxmeo)", "GLOOSITO (DETROIT)", "C.R.O"
   ];
   const NUEVOS = ["AFKGOAT", "SLIMESANTI"];   // lo último que subiste: en "Todos" salen primero
   const isKnown = n => CONOCIDOS.includes(n);
@@ -819,14 +819,16 @@
     }
     topMezclas.forEach((m, i) => buildTop(m, i, i));
 
-    // MI TOP 4 en movimiento: cinta infinita de derecha a izquierda. Se frena con suavidad cuando alguien le pasa
-    // el mouse, lo toca, usa el reproductor, navega con teclado o abre la compra, y arranca de nuevo al soltar.
+    // MI TOP 4 en movimiento: cinta infinita de derecha a izquierda. Con el mouse encima (o teclado / dedo) casi se
+    // queda quieta pero sigue avanzando muy lento; con una demo sonando va lenta; solo frena del todo si se abre la compra.
     (function marquee() {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // queda centrado y quieto
       const track = topList;
       const cards = rows.map(r => r.el), n = cards.length;
       if (!n) return;
-      const GAP = 18, SPEED = 34;   // px por segundo
+      const GAP = 18, SPEED = 34;   // px por segundo (velocidad normal)
+      const SLOW = SPEED * 0.25;    // mientras suena una demo
+      const CRAWL = SPEED * 0.08;   // mouse encima / teclado / dedo: casi quieto, pero nunca frena del todo
       const modal = document.getElementById('modalOverlay');
       let W = 170, vw = 0, L = 0, offset = 0, vel = SPEED, last = 0, hoverOn = false, focusOn = false, holdUntil = 0;
 
@@ -853,8 +855,11 @@
       function frame(t) {
         const dt = Math.min(0.05, (t - last) / 1000 || 0);
         last = t;
-        const busy = hoverOn || focusOn || t < holdUntil || modal.classList.contains('active');   // frena del todo
-        const target = busy ? 0 : (rows.some(isPlaying) ? SPEED * 0.25 : SPEED);                    // con audio: sigue, pero lento
+        const near = hoverOn || focusOn || t < holdUntil;                  // mouse encima, teclado o dedo
+        const target = modal.classList.contains('active') ? 0              // ventana de compra abierta: quieto
+                     : near ? CRAWL                                        // encima: muy lentito
+                     : rows.some(isPlaying) ? SLOW                         // con una demo sonando: lento
+                     : SPEED;                                              // normal
         vel += (target - vel) * (1 - Math.exp(-dt * 5));   // frena y arranca sin tirones
         if (target === 0 && vel < 0.05) vel = 0;
         offset -= vel * dt;
