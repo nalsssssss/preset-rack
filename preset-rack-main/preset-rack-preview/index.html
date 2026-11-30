@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>nadir :)</title>
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#080808; --ink:#ffffff; --line:rgba(255,255,255,0.12); --mute:#aaaaaa; --rec:#ff3b30; }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:auto;}   /* el scroll suave lo hace el JS de abajo, con su propia curva */
+  
+  body{ 
+    background-color: var(--bg);
+    color: var(--ink); 
+    font-family: 'Space Grotesk', sans-serif; 
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+    min-height: 100vh;
+  }
+  
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: url('fondo.jpg');
+    background-size: cover;
+    background-position: center;
+    filter: blur(8px);
+    transform: scale(1.05);
+    z-index: -2;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.82);
+    z-index: -1;
+  }
+
+  .mono{font-family:'JetBrains Mono', monospace;}
+  
+  header{ padding:24px 6vw; display:flex; justify-content:flex-start; gap:44px; align-items:center; border-bottom:1px solid var(--line); position:sticky; top:0; background:rgba(8,8,8,.75); backdrop-filter:blur(10px); z-index:50; }
+  .logo{ font-weight:700; font-size:19px; letter-spacing:-0.02em; display:flex; align-items:center; gap:10px; }
+  .logo .dot{ width:9px; height:9px; border-radius:50%; background:var(--rec); }
+  nav a{ color:var(--ink); text-decoration:none; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.06em; text-transform:uppercase; opacity:.6; margin-left:0; position:relative; padding:4px 0; transition:opacity .25s ease; }
+  nav a:hover{ opacity:1; }
+  nav a::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:currentColor; transform:scaleX(0); transform-origin:left; transition:transform .3s ease; }
+  nav a:hover::after{ transform:scaleX(1); }
+  #top4, #rack{ scroll-margin-top:76px; }
+  
+  .hero{ padding:9vh 6vw 7vh; border-bottom:1px solid var(--line); display:grid; grid-template-columns: 1.1fr 0.9fr; gap:40px; align-items:center; }
+  .hero-content{ max-width:52ch; }
+  .eyebrow{ font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); display:flex; align-items:center; gap:8px; margin-bottom:18px; }
+  .eyebrow .blink{ width:7px; height:7px; border-radius:50%; background:var(--rec); animation:pulse 1.6s infinite; }
+  @keyframes pulse{0%,100%{opacity:1} 50%{opacity:.25}}
+  .hero h1{ font-size:clamp(32px, 4.6vw, 56px); font-weight:700; letter-spacing:-0.03em; line-height:1.05; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+  .hero p{ margin-top:18px; color:var(--mute); font-size:15px; line-height:1.6; text-shadow: 0 1px 4px rgba(0,0,0,0.5); }
+  
+  .hero-video-box { width: 100%; aspect-ratio: 16/9; background: #111; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 8px 30px rgba(0,0,0,0.6); }
+  .hero-video-box iframe { width: 100%; height: 100%; border: none; }
+
+  .combo{ margin:6vh 6vw 0; padding:26px 28px; background:rgba(20,20,20,0.9); border:1px solid var(--line); backdrop-filter:blur(6px); color:var(--ink); border-radius:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px; }
+  .combo-txt b{ display:block; font-size:18px; margin-bottom:4px; }
+  .combo-txt span{ font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--mute); }
+  
+  .rack{ padding:8vh 6vw 14vh; }
+  .rack-head{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:26px; border-bottom:1px solid var(--line); padding-bottom:14px; }
+  .rack-head h2{ font-size:15px; letter-spacing:.04em; }
+  .rack-head span{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--mute); }
+  
+  .channel{ display:grid; grid-template-columns: 44px 1fr 90px 130px; align-items:center; gap:18px; padding:17px 14px; border-bottom:1px solid var(--line); transition:background .15s ease; cursor:pointer; background: rgba(12,12,12,0.4); }
+  .channel:hover{ background:rgba(30,30,30,0.7); }
+  .channel.selected{ background:rgba(30,30,30,0.85); box-shadow: inset 3px 0 0 var(--ink); }
+  .channel.selected .ch-num{ color:var(--ink); font-weight:700; }
+  .ch-num{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--mute); }
+  .ch-name{ font-size:15.5px; font-weight:500; letter-spacing:-0.01em; }
+  .ch-price{ font-family:'JetBrains Mono', monospace; font-weight:700; font-size:14.5px; }
+  
+  .buy-btn{ font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; text-decoration:none; color:var(--bg); background:var(--ink); padding:10px 14px; border-radius:999px; text-align:center; white-space:nowrap; transition:opacity .15s ease; border:none; cursor:pointer; }
+  .buy-btn:hover{ opacity:.75; }
+  
+  footer{ padding:6vh 6vw 6vh; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; background:rgba(8,8,8,0.7); }
+  footer p{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--mute); }
+  
+  .combo-bar{ position:fixed; left:0; right:0; bottom:0; background:rgba(15,15,15,0.95); border-top:1px solid var(--line); backdrop-filter:blur(8px); color:var(--ink); padding:16px 6vw; display:flex; justify-content:space-between; align-items:center; gap:14px; transform:translateY(120%); transition:transform .25s ease; z-index:60; flex-wrap:wrap; }
+  .combo-bar.show{ transform:translateY(0); }
+  .combo-bar b{ font-size:14px; display:block; }
+  .combo-bar span{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--mute); }
+  .combo-bar button{ font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.06em; text-transform:uppercase; border:none; cursor:pointer; color:var(--bg); background:var(--ink); padding:13px 22px; border-radius:999px; }
+  
+  /* ESTILOS DEL MODAL */
+  .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .modal-overlay.active { opacity: 1; pointer-events: auto; }
+  .modal-box { background: #141414; border: 1px solid var(--line); color: var(--ink); padding: 32px; border-radius: 16px; max-width: 420px; width: 90%; max-height: calc(100dvh - 32px); overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+  .modal-box h3 { font-size: 20px; margin-bottom: 8px; line-height:1.2; }
+  .modal-box p { font-size: 14px; color: var(--mute); margin-bottom: 14px; line-height: 1.5; }
+  .modal-box strong { color: var(--ink); }
+  
+  .input-group { margin-bottom: 14px; text-align: left; }
+  .input-group label { display: block; font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--mute); margin-bottom: 6px; text-transform: uppercase; }
+  .input-group input { width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-family: 'Space Grotesk', sans-serif; font-size: 14px; outline: none; transition: border-color 0.15s; }
+  .input-group input:focus { border-color: var(--ink); }
+  .input-group input.invalid { border-color: var(--rec); }
+  .form-error { color: var(--rec); font-size: 13px; margin: -4px 0 14px; min-height: 1em; }
+  .form-error:empty { display: none; }
+
+  .important-note { color: #ff3b30; font-size: 12px; margin-bottom: 14px; font-family: 'JetBrains Mono', monospace; line-height: 1.4; display: block; }
+  .alt-pay { font-size: 13px; color: var(--mute); text-align: center; margin-top: 14px; }
+  .alt-pay a { color: var(--ink); text-decoration: underline; font-weight: 700; }
+  
+  .modal-action-btn { display: block; width: 100%; padding: 14px; margin-bottom: 10px; border-radius: 10px; text-align: center; text-decoration: none; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; transition: transform 0.1s ease; border: none; cursor: pointer; }
+  .modal-action-btn:active { transform: scale(0.98); }
+  .btn-mp { background: #009EE3; color: white; }
+  .btn-close-modal { display: block; width: 100%; padding: 8px; background: transparent; border: none; color: var(--mute); cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 500; margin-top: 4px; text-decoration: underline; }
+  .btn-close-modal:hover { color: var(--ink); }
+  
+  @media (max-width:960px){
+    .hero{ grid-template-columns: 1fr; gap:30px; }
+    .channel{ grid-template-columns: 1fr; row-gap:10px; padding:20px 4px; }
+    .ch-num{ display:none; }
+    .buy-btn{ width:100%; padding:13px; }
+    .combo{ flex-direction:column; align-items:flex-start; }
+    .combo-bar{ flex-direction:column; align-items:flex-start; }
+    .combo-bar button{ width:100%; }
+  }
+
+  /* MI TOP 4 — vúmetros con reproductor antes / después abajo */
+  :root{ --wave:#3fd0e6; }
+  .top4{ padding:6vh 6vw 0; }
+  .top4-head{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px; border-bottom:1px solid var(--line); padding-bottom:14px; }
+  .top4-head h2{ font-size:15px; letter-spacing:.04em; }
+  .top4-head span{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--mute); }
+  .top4-desc{ color:var(--mute); font-size:14px; line-height:1.6; padding:14px 0 18px; max-width:60ch; margin:0 auto; text-align:center; text-shadow:0 1px 4px rgba(0,0,0,0.5); }
+  .tp-line{ display:flex; align-items:center; gap:10px; }
+  .tp-play{ width:34px; height:34px; flex:none; border-radius:50%; border:none; background:var(--ink); color:var(--bg); display:grid; place-items:center; cursor:pointer; transition:opacity .15s ease; }
+  .tp-play:hover{ opacity:.8; }
+  .tp-play svg{ width:11px; height:11px; fill:currentColor; }
+  .tp-wave{ position:relative; flex:1; min-width:0; height:30px; cursor:pointer; }
+  .tp-bars{ position:absolute; inset:0; display:flex; align-items:center; gap:1px; }
+  .tp-bars i{ flex:1; min-width:1px; border-radius:1px; background:#8d8d8d; }
+  .tp-fill{ clip-path:inset(0 100% 0 0); }
+  .tp-fill i{ background:var(--wave); }
+  .tp-head{ position:absolute; top:0; bottom:0; left:0; width:2px; background:var(--wave); pointer-events:none; }
+  .tp-meta{ display:flex; justify-content:space-between; align-items:center; margin-top:7px; }
+  .tp-toggle{ display:inline-flex; padding:2px; border:1px solid var(--line); border-radius:999px; background:#0a0a0a; }
+  .tp-toggle button{ font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; padding:4px 10px; border:none; border-radius:999px; background:transparent; color:var(--mute); cursor:pointer; }
+  .tp-toggle button[aria-checked="true"]{ background:var(--ink); color:var(--bg); }
+  .tp-time{ font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--mute); }
+  .tp-time .cur{ color:var(--wave); }
+  .tp-play:focus-visible, .tp-wave:focus-visible, .tp-toggle button:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+
+  /* CATÁLOGO — botones de grupo (Todos / Conocidos / Under) */
+  .chips{ display:flex; gap:10px; margin:-6px 0 28px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chip{ font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; padding:9px 16px; border-radius:999px; border:1px solid var(--line); background:rgba(14,14,14,0.6); color:var(--mute); cursor:pointer; white-space:nowrap; transition:background .2s ease, color .2s ease, border-color .2s ease; }
+  .chip b{ font-weight:700; opacity:.6; margin-left:6px; }
+  .chip:hover{ color:var(--ink); border-color:rgba(255,255,255,0.35); }
+  .chip.active{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .chip:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+  .chips-empty{ color:var(--mute); font-size:12.5px; padding:6px 2px 18px; }
+  .mod.is-hidden{ display:none; }
+  @keyframes modIn{ from{ opacity:0; transform:translateY(10px) scale(.97); } to{ opacity:1; transform:none; } }
+  .mod.enter{ animation:modIn .4s cubic-bezier(.2,.7,.3,1) both; animation-delay:calc(var(--d, 0) * 28ms); }
+
+  /* CATÁLOGO — vúmetros analógicos con la foto del artista como cara del dial */
+  .mod-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:26px 14px; }
+  .mod{ display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; cursor:pointer; }
+  .vu{ width:100%; max-width:180px; aspect-ratio:200/222; transition:transform .18s ease, filter .18s ease; }
+  .vu-svg{ display:block; width:100%; height:100%; overflow:visible; }
+  .mod:hover .vu{ transform:translateY(-3px); }
+  .mod.selected .vu{ filter:drop-shadow(0 0 12px rgba(255,255,255,0.3)); }
+  .mod.selected .vu-bezel{ stroke:var(--ink); }
+  .vu-img{ filter:grayscale(1) contrast(1.08) brightness(.85); transition:filter .25s ease; }
+  .mod:hover .vu-img, .mod.selected .vu-img, .mod.playing .vu-img{ filter:none; }
+  .vu-ini{ font-family:'JetBrains Mono', monospace; font-weight:700; font-size:60px; fill:rgba(255,255,255,0.12); text-anchor:middle; }
+  .vu-scale{ filter:drop-shadow(0 0 1.3px rgba(0,0,0,0.95)); }
+  .vu-needle{ transform:rotate(-42deg); transition:transform .6s cubic-bezier(.3,1.7,.5,1); }
+  .mod:hover .vu-needle, .mod.selected .vu-needle{ transform:rotate(var(--lv, 10deg)); }
+  .mod.playing .vu-needle{ transition:transform .12s linear; }
+  .vu-glow{ opacity:0; transition:opacity .35s ease; }
+  .mod:hover .vu-glow, .mod.selected .vu-glow, .mod.playing .vu-glow{ opacity:1; }
+  .vu-led{ fill:#4a1612; transition:fill .2s ease, filter .2s ease; }
+  .mod:hover .vu-led, .mod.selected .vu-led, .mod.playing .vu-led{ fill:var(--rec); filter:drop-shadow(0 0 4px var(--rec)); }
+  .vu-slot{ transform-box:fill-box; transform-origin:center; transition:transform .45s ease; }
+  .mod:hover .vu-slot, .mod.selected .vu-slot{ transform:rotate(40deg); }
+  .mod-info{ display:flex; flex-direction:column; align-items:center; gap:4px; max-width:100%; }
+  .mod-name{ font-size:13.5px; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+  .mod-sub{ display:flex; align-items:center; justify-content:center; gap:10px; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--mute); }
+  .mod-ch{ display:inline-flex; align-items:center; gap:6px; }
+  .mod-ch::before{ content:""; width:6px; height:6px; border-radius:50%; background:#555; transition:background .15s ease; }
+  .mod.selected .mod-ch::before{ background:var(--rec); }
+  .mod-sub .ch-price{ color:var(--ink); font-size:13px; }
+  .mod .buy-btn{ width:min(100%,170px); padding:10px 14px; margin-top:auto; }
+  .top-track{ display:flex; flex-wrap:wrap; justify-content:center; gap:34px 24px; }
+  .top-track .mod{ width:170px; }
+  .top-track.is-marquee{ display:block; position:relative; width:100%; margin:0 auto; padding-top:8px; overflow:hidden; overflow:clip;
+    -webkit-mask-image:linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
+            mask-image:linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%); }
+  .top-track.is-marquee .mod{ position:absolute; top:8px; left:0; will-change:transform; }
+  .mod-top .tp{ width:100%; max-width:170px; }
+  .mod-top .tp-meta{ flex-wrap:wrap; justify-content:center; gap:6px 10px; }
+  .mod-top .buy-btn{ margin-top:0; }
+  @media (max-width:520px){
+    .mod-grid{ grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:20px 8px; }
+    .mod-name{ font-size:12.5px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .mod.enter{ animation:none; }
+    .vu, .vu-img, .vu-needle, .vu-glow, .vu-led, .vu-slot{ transition:none; }
+    .mod:hover .vu{ transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="dot"></span> PRESET&nbsp;RACK</div>
+  <nav><a href="#rack">CATÁLOGO</a></nav>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="eyebrow"><span class="blink"></span> presets vocales · fl studio</div>
+    <h1>Voces mezcladas antes de tocar un fader.</h1>
+    <p>Cadenas de plugins listas para cargar. Elegí tu preset, pagá de forma segura y recibí el contenido al instante.</p>
+  </div>
+  <div class="hero-video-box">
+    <iframe src="https://www.youtube.com/embed/0ixpB5zpAgo" title="Video explicativo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </div>
+</section>
+
+<div class="combo" id="comboBanner">
+  <div class="combo-txt">
+    <b>Llevate 2 presets por $20.000</b>
+    <span class="mono" id="comboHint">Tocá dos presets (del top o de la lista) para elegirlos</span>
+  </div>
+  <span class="mono" id="comboCount" style="opacity:.7;">0/2 elegidos</span>
+</div>
+
+<p class="mono" style="padding:14px 6vw 0; color:var(--mute); font-size:12px; letter-spacing:.02em;">
+  Máximo 2 presets por compra. ¿Querés más? Hacés otra compra aparte.
+</p>
+
+<section class="top4" id="top4">
+  <div class="top4-head">
+    <h2>MI TOP 4</h2>
+    <span class="mono">antes / después</span>
+  </div>
+  <p class="top4-desc">Este es, a mi parecer, el top 4 de las mezclas. Cada artista tiene lo suyo, jeje (las grabaciones se hicieron con un "hyperx solocast"</p>
+  <div id="topList" class="top-track"></div>
+</section>
+
+
+<section class="rack" id="rack">
+  <div class="rack-head">
+    <h2>Catálogo — $12.000 c/u</h2>
+    <span class="mono" id="count">25 presets</span>
+  </div>
+  <div class="chips" id="chips" role="tablist" aria-label="Filtrar el catálogo">
+    <button type="button" class="chip active" role="tab" aria-selected="true" data-f="all">Todos <b></b></button>
+    <button type="button" class="chip" role="tab" aria-selected="false" data-f="known">Conocidos <b></b></button>
+    <button type="button" class="chip" role="tab" aria-selected="false" data-f="under">Under <b></b></button>
+  </div>
+  <p class="chips-empty mono" id="chipsEmpty" hidden>Todavía no hay presets en este grupo.</p>
+  <div id="list" class="mod-grid"></div>
+</section>
+
+<footer>
+  <p>© PRESET RACK</p>
+  <p>Envíos procesados 24/7</p>
+</footer>
+
+<div class="combo-bar" id="comboBar">
+  <div>
+    <b id="comboBarNames">—</b>
+    <span>Combo 2 presets seleccionado ($20.000)</span>
+  </div>
+  <button id="comboBarBtn">Confirmar Combo y Pagar</button>
+</div>
+
+<!-- VENTANITA EMERGENTE (MODAL) -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <h3 id="modalTitle">Estás por comprar</h3>
+    <p id="modalDesc">Ingresá tu correo electrónico para recibir el archivo de forma automática al completarse el pago.</p>
+    
+    <div class="input-group">
+      <label for="userEmail">Tu Correo Electrónico:</label>
+      <input type="email" id="userEmail" placeholder="tucorreo@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+    </div>
+
+    <div class="input-group">
+      <label for="userEmailConfirm">Repetí tu correo:</label>
+      <input type="email" id="userEmailConfirm" placeholder="tucorreo@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+    </div>
+
+    <p class="form-error" id="emailError" role="alert"></p>
+
+    <span class="important-note">⚠ IMPORTANTE: Una vez hecho el pago, revisá tu bandeja de entrada o la carpeta de SPAM, ahí te llega el archivo.</span>
+    
+    <button type="button" class="modal-action-btn btn-mp" id="btnMpDirect">Pagar en Mercado Pago</button>
+    
+    <div class="alt-pay">
+      ¿Querés pagar por otro medio? Hablame por Instagram: <a href="https://instagram.com/nadir.1880" target="_blank">@nadir.1880</a>
+    </div>
+
+    <button class="btn-close-modal" id="btnCloseModal">Cancelar</button>
+  </div>
+</div>
+
+<script>
+  const presets = [
+    "AFKGOAT", "SLIMESANTI",
+    "CEROASTERISCO", "ENZOCEROBULTO", "ONEY1", "SALAS FLACO", "JOSHU JOSHU", 
+    "ROJUU (salsa valentina)", "OSAMASON/NETTSPEND", "SARAMALACARA x CAPOXXO", 
+    "ZELL 2.0", "STARBOY/GUNNR", "NEW JAZZ (underaiki)", "TURROBABY", 
+    "C.R.O", "LIL PEEP (your favorite dress)", "ROJUU (melasuda)", 
+    "DETROIT (mechayrxmeo)", "SWAGGERBOYZ", "ZELL", "LOLO MORALES", 
+    "GLOOSITO (DETROIT)", "SARAMALACARA", "HYPERPOP (CAPOXXO)", "PLUGGNB"
+  ];
+
+  const list = document.getElementById('list');
+  let selected = [];
+  const selectRows = {};
+
+  let currentPresetToBuy = [];
+
+  const comboCount = document.getElementById('comboCount');
+  const comboBar = document.getElementById('comboBar');
+  const comboBarNames = document.getElementById('comboBarNames');
+  const comboBarBtn = document.getElementById('comboBarBtn');
+  
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalDesc = document.getElementById('modalDesc');
+  const userEmail = document.getElementById('userEmail');
+  const userEmailConfirm = document.getElementById('userEmailConfirm');
+  const emailError = document.getElementById('emailError');
+  const btnMpDirect = document.getElementById('btnMpDirect');
+  const btnCloseModal = document.getElementById('btnCloseModal');
+
+  // Misma validación que el servidor (/comprar)
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function resetPayButton() {
+    btnMpDirect.textContent = 'Pagar en Mercado Pago';
+    btnMpDirect.style.opacity = '1';
+    btnMpDirect.disabled = false;
+  }
+
+  function showEmailError(msg, inputs) {
+    emailError.textContent = msg;
+    [userEmail, userEmailConfirm].forEach(el => el.classList.toggle('invalid', inputs.includes(el)));
+  }
+
+  function openModal() {
+    userEmail.value = "";
+    userEmailConfirm.value = "";
+    showEmailError('', []);
+    resetPayButton();
+    modalOverlay.classList.add('active');
+    userEmail.focus();
+  }
+
+  function closeModal() {
+    modalOverlay.classList.remove('active');
+  }
+
+  function openIndividualModal(presetName) {
+    currentPresetToBuy = [presetName];
+    modalTitle.textContent = "Comprar: " + presetName;
+    modalDesc.innerHTML = `Preset seleccionado: <strong>${presetName}</strong> ($12.000).`;
+    openModal();
+  }
+
+  function openComboModal(names) {
+    currentPresetToBuy = names;
+    modalTitle.textContent = "Combo 2 Presets — $20.000";
+    modalDesc.innerHTML = `Presets elegidos:<br>- <strong>${names[0]}</strong><br>- <strong>${names[1]}</strong>`;
+    openModal();
+  }
+
+  btnCloseModal.addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', (e) => { if(e.target === modalOverlay) closeModal(); });
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeModal(); });
+  [userEmail, userEmailConfirm].forEach(el => el.addEventListener('input', () => showEmailError('', [])));
+
+  // Si vuelven con "atrás" desde Mercado Pago, el botón no queda trabado en "Generando pago..."
+  window.addEventListener('pageshow', resetPayButton);
+
+  function refreshCombo(){
+    comboCount.textContent = selected.length + "/2 elegidos";
+    if(selected.length === 2){
+      const names = selected.slice();
+      comboBarNames.textContent = names.join("  +  ");
+      comboBar.classList.add('show');
+    } else {
+      comboBar.classList.remove('show');
+    }
+  }
+
+  // Un mismo preset puede aparecer en varias secciones (Top 4 y lista): se marcan todas juntas
+  function registerRow(name, row){
+    (selectRows[name] = selectRows[name] || []).push(row);
+  }
+  function setSelected(name, on){
+    (selectRows[name] || []).forEach(r => r.classList.toggle('selected', on));
+  }
+
+  // Elegir / sacar un preset del combo 2x1 (vale para MI TOP 4 y la lista)
+  function toggleCombo(name){
+    const idx = selected.indexOf(name);
+    if(idx !== -1){
+      selected.splice(idx, 1);
+      setSelected(name, false);
+    } else {
+      if(selected.length === 2){
+        const removed = selected.shift();
+        setSelected(removed, false);
+      }
+      selected.push(name);
+      setSelected(name, true);
+    }
+    refreshCombo();
+  }
+
+  // Fotos del catálogo: carpeta img/ con el nombre del preset en minúsculas y guiones
+  // (ej. "ROJUU (salsa valentina)" -> img/rojuu-salsa-valentina.jpg). Si no hay foto, queda el placeholder.
+  const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const IMG_EXTS = ['jpg', 'png', 'webp'];
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // Vúmetro analógico: orejas de montaje, aro con grabado, vidrio, escala con zona roja, aguja que gira desde
+  // el pivote (100,172) tapado por la cúpula con su soporte, tornillo de ajuste y luz de fondo.
+  // La foto del artista es la cara del dial.
+  const PIV = { x: 100, y: 172 };
+  const f1 = n => n.toFixed(1);
+  const pol = (r, deg) => { const a = deg * Math.PI / 180; return [PIV.x + r * Math.sin(a), PIV.y - r * Math.cos(a)]; };
+  const arc = (r, a, b) => { const p = pol(r, a), q = pol(r, b); return 'M' + f1(p[0]) + ' ' + f1(p[1]) + 'A' + r + ' ' + r + ' 0 0 1 ' + f1(q[0]) + ' ' + f1(q[1]); };
+
+  function dialSVG(id, initials) {
+    const A0 = -38, STEP = 9.5, RED = 6, LABS = ['20', '10', '7', '5', '3', '1', '0', '3', '5'];
+    const CREAM = '#f4efdc', RED_C = '#ff5a4d';
+    let scale = '';
+    LABS.forEach((t, k) => {
+      const ang = A0 + k * STEP, col = k >= RED ? RED_C : CREAM;
+      const p1 = pol(102, ang), p2 = pol(94, ang), tp = pol(111, ang);
+      scale += '<line x1="' + f1(p1[0]) + '" y1="' + f1(p1[1]) + '" x2="' + f1(p2[0]) + '" y2="' + f1(p2[1]) + '" stroke="' + col + '" stroke-width="1.6"/>';
+      scale += '<text x="' + f1(tp[0]) + '" y="' + f1(tp[1]) + '" fill="' + col + '" font-size="8" font-weight="700" font-family="JetBrains Mono, monospace" text-anchor="middle" dominant-baseline="central">' + t + '</text>';
+      if (k < LABS.length - 1) {
+        const m1 = pol(102, ang + STEP / 2), m2 = pol(98, ang + STEP / 2);
+        scale += '<line x1="' + f1(m1[0]) + '" y1="' + f1(m1[1]) + '" x2="' + f1(m2[0]) + '" y2="' + f1(m2[1]) + '" stroke="' + col + '" stroke-width="1"/>';
+      }
+    });
+    const mn = pol(100, A0 - 6), pl = pol(100, A0 + 8 * STEP + 6);
+    const ear = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="15" fill="url(#' + id + 'b)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="5.4" fill="#000" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>';
+    return '<svg class="vu-svg" viewBox="0 0 200 222" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+        '<linearGradient id="' + id + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#303030"/><stop offset="1" stop-color="#070707"/></linearGradient>' +
+        '<linearGradient id="' + id + 'r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0.25"/></linearGradient>' +
+        '<radialGradient id="' + id + 'f" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#0d0d0d"/></radialGradient>' +
+        '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.6"/><stop offset="0.55" stop-color="#000" stop-opacity="0"/></linearGradient>' +
+        '<radialGradient id="' + id + 'g" cx="50%" cy="100%" r="75%"><stop offset="0" stop-color="#ffb046" stop-opacity="0.6"/><stop offset="1" stop-color="#ffb046" stop-opacity="0"/></radialGradient>' +
+        '<radialGradient id="' + id + 'v" cx="50%" cy="45%" r="60%"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>' +
+        '<linearGradient id="' + id + 'm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ececec"/><stop offset="1" stop-color="#7d7d7d"/></linearGradient>' +
+        '<linearGradient id="' + id + 'd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#050505"/></linearGradient>' +
+        '<clipPath id="' + id + 'c"><circle cx="100" cy="100" r="80"/></clipPath>' +
+        '<path id="' + id + 't" d="M11 100A89 89 0 0 0 189 100"/>' +
+      '</defs>' +
+      ear(30, 30) + ear(170, 30) + ear(30, 170) + ear(170, 170) +
+      '<rect x="60" y="172" width="80" height="48" rx="13" fill="url(#' + id + 'b)" stroke="rgba(255,255,255,0.12)" stroke-width="1.2"/>' +
+      '<circle cx="100" cy="209" r="8" fill="#161616" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>' +
+      '<line class="vu-slot" x1="94" y1="209" x2="106" y2="209" stroke="#050505" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<circle class="vu-bezel" cx="100" cy="100" r="98" fill="#0b0b0b" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>' +
+      '<circle cx="100" cy="100" r="92" fill="url(#' + id + 'b)"/>' +
+      '<circle cx="100" cy="100" r="95.5" fill="none" stroke="url(#' + id + 'r)" stroke-width="1.2"/>' +
+      '<text font-size="5.2" font-weight="700" letter-spacing="1.6" fill="rgba(255,255,255,0.45)" font-family="JetBrains Mono, monospace" text-anchor="middle"><textPath href="#' + id + 't" startOffset="50%">PRESET RACK</textPath></text>' +
+      '<circle cx="100" cy="100" r="86" fill="#050505"/>' +
+      '<circle cx="100" cy="100" r="83" fill="none" stroke="rgba(200,215,225,0.16)" stroke-width="6"/>' +
+      '<circle class="vu-led" cx="100" cy="17.5" r="2.8"/>' +
+      '<g clip-path="url(#' + id + 'c)">' +
+        '<circle cx="100" cy="100" r="80" fill="url(#' + id + 'f)"/>' +
+        '<g class="vu-photo"><text class="vu-ini" x="100" y="118">' + initials + '</text></g>' +
+        '<circle cx="100" cy="100" r="80" fill="url(#' + id + 's)"/>' +
+        '<circle class="vu-glow" cx="100" cy="100" r="80" fill="url(#' + id + 'g)"/>' +
+        '<g class="vu-scale">' +
+          '<path d="' + arc(102, A0, A0 + RED * STEP) + '" fill="none" stroke="' + CREAM + '" stroke-width="1.6"/>' +
+          '<path d="' + arc(102, A0 + RED * STEP, A0 + 8 * STEP) + '" fill="none" stroke="' + RED_C + '" stroke-width="1.6"/>' +
+          scale +
+          '<text x="' + f1(mn[0]) + '" y="' + f1(mn[1]) + '" fill="' + CREAM + '" font-size="9" font-weight="700" text-anchor="middle" dominant-baseline="central">−</text>' +
+          '<text x="' + f1(pl[0]) + '" y="' + f1(pl[1]) + '" fill="' + RED_C + '" font-size="9" font-weight="700" text-anchor="middle" dominant-baseline="central">+</text>' +
+          '<text x="66" y="130" fill="' + CREAM + '" font-size="6.5" font-family="JetBrains Mono, monospace" text-anchor="middle" opacity="0.8">%</text>' +
+          '<circle cx="134" cy="130" r="1.8" fill="' + RED_C + '"/>' +
+        '</g>' +
+        '<g transform="translate(100 172)"><g class="vu-needle"><line x1="0" y1="0" x2="0" y2="-106" stroke="' + RED_C + '" stroke-width="1.5" stroke-linecap="round"/></g></g>' +
+        '<path d="M72 172A28 28 0 0 1 128 172Z" fill="url(#' + id + 'd)" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>' +
+        '<text x="100" y="160" fill="' + CREAM + '" font-size="10" font-weight="700" font-family="Space Grotesk, sans-serif" text-anchor="middle" opacity="0.92">VU</text>' +
+        '<rect x="46" y="166" width="108" height="12" rx="3" fill="url(#' + id + 'm)" stroke="rgba(0,0,0,0.5)" stroke-width="0.8"/>' +
+        '<circle cx="74" cy="172" r="2.6" fill="#bdbdbd" stroke="#555" stroke-width="0.6"/><line x1="72.4" y1="172" x2="75.6" y2="172" stroke="#444" stroke-width="0.8"/>' +
+        '<circle cx="126" cy="172" r="2.6" fill="#bdbdbd" stroke="#555" stroke-width="0.6"/><line x1="124.4" y1="172" x2="127.6" y2="172" stroke="#444" stroke-width="0.8"/>' +
+        '<circle cx="100" cy="172" r="3.6" fill="#c9a24a" stroke="#6b4f12" stroke-width="0.7"/><line x1="97.8" y1="171" x2="102.2" y2="173" stroke="#5a410e" stroke-width="0.9"/>' +
+        '<circle cx="100" cy="100" r="80" fill="url(#' + id + 'v)"/>' +
+        '<ellipse cx="66" cy="44" rx="48" ry="17" transform="rotate(-28 66 44)" fill="#fff" opacity="0.14"/>' +
+      '</g>' +
+      '<circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>' +
+    '</svg>';
+  }
+
+  // Foto del artista dentro del dial (prueba jpg, png y webp; si ninguna existe queda el placeholder con iniciales)
+  function attachPhoto(card, name) {
+    const photo = card.querySelector('.vu-photo');
+    let tries = 0;
+    const probe = new Image();
+    probe.onload = () => {
+      const im = document.createElementNS(NS, 'image');
+      im.setAttribute('class', 'vu-img');
+      im.setAttribute('href', probe.src);
+      im.setAttribute('x', '20'); im.setAttribute('y', '20');
+      im.setAttribute('width', '160'); im.setAttribute('height', '160');
+      im.setAttribute('preserveAspectRatio', 'xMidYMin slice');
+      photo.appendChild(im);
+    };
+    probe.onerror = () => { tries++; if (tries < IMG_EXTS.length) probe.src = 'img/' + slug(name) + '.' + IMG_EXTS[tries]; };
+    probe.src = 'img/' + slug(name) + '.' + IMG_EXTS[0];
+  }
+
+  // Grupos del catálogo: CONOCIDOS = los artistas más conocidos; todo lo demás va en UNDER.
+  // Para mover a alguien de grupo alcanza con agregar o sacar su nombre (tal cual está en la lista de arriba) de esta línea.
+  const CONOCIDOS = [
+    "LIL PEEP (your favorite dress)", "ROJUU (salsa valentina)", "ROJUU (melasuda)", "OSAMASON/NETTSPEND",
+    "ZELL", "ZELL 2.0", "SARAMALACARA x CAPOXXO", "SARAMALACARA", "NEW JAZZ (underaiki)", "SWAGGERBOYZ",
+    "HYPERPOP (CAPOXXO)", "PLUGGNB", "ONEY1", "DETROIT (mechayrxmeo)", "GLOOSITO (DETROIT)", "C.R.O"
+  ];
+  const NUEVOS = ["AFKGOAT", "SLIMESANTI"];   // lo último que subiste: en "Todos" salen primero
+  const isKnown = n => CONOCIDOS.includes(n);
+  const ORDERED = NUEVOS.concat(presets.filter(n => isKnown(n) && !NUEVOS.includes(n)), presets.filter(n => !isKnown(n) && !NUEVOS.includes(n)));   // "Todos": nuevos, conocidos, under
+
+  ORDERED.forEach((name, i) => {
+    const card = document.createElement('div');
+    card.dataset.group = isKnown(name) ? 'known' : 'under';
+    card.className = 'mod';
+    card.style.setProperty('--lv', (-8 + (i * 7) % 33) + 'deg');   // hasta dónde sube la aguja al activarse
+    card.innerHTML = '<div class="vu"></div>' +
+      '<div class="mod-info"><div class="ch-name mod-name"></div>' +
+      '<div class="mod-sub"><span class="mod-ch"></span><span class="ch-price">$12.000</span></div></div>' +
+      '<button type="button" class="buy-btn">Comprar</button>';
+
+    const initials = name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase();
+    card.querySelector('.vu').innerHTML = dialSVG('vu' + i, initials);
+    card.querySelector('.mod-ch').textContent = 'CH ' + String(i + 1).padStart(2, '0');
+    card.querySelector('.ch-name').textContent = name;
+
+    attachPhoto(card, name);
+
+    card.querySelector('.buy-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openIndividualModal(name);
+    });
+
+    registerRow(name, card);
+    card.addEventListener('click', () => toggleCombo(name));
+    list.appendChild(card);
+  });
+
+  // Botones Todos / Conocidos / Under: filtran con una entrada suave de las tarjetas
+  const chips = Array.from(document.querySelectorAll('#chips .chip'));
+  const chipsEmpty = document.getElementById('chipsEmpty'), countEl = document.getElementById('count');
+  const catCards = Array.from(list.children);
+  chips.forEach(b => { b.querySelector('b').textContent = catCards.filter(c => b.dataset.f === 'all' || c.dataset.group === b.dataset.f).length; });
+  function applyFilter(f) {
+    chips.forEach(b => { const on = b.dataset.f === f; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    let k = 0;
+    catCards.forEach(c => {
+      const show = f === 'all' || c.dataset.group === f;
+      c.classList.toggle('is-hidden', !show);
+      c.classList.remove('enter');
+      if (show) { void c.offsetWidth; c.style.setProperty('--d', k++); c.classList.add('enter'); }
+    });
+    countEl.textContent = k + (k === 1 ? ' preset' : ' presets');
+    chipsEmpty.hidden = k !== 0;
+  }
+  chips.forEach(b => b.addEventListener('click', () => applyFilter(b.dataset.f)));
+
+
+  comboBarBtn.addEventListener('click', () => {
+    const names = selected.slice();
+    openComboModal(names);
+  });
+
+  // Conexión dinámica con el backend /comprar para enviar metadatos y automatizar envíos
+  btnMpDirect.addEventListener('click', async () => {
+    const email = userEmail.value.trim();
+    const emailConfirm = userEmailConfirm.value.trim();
+    if (!EMAIL_RE.test(email)) {
+      showEmailError('Ingresá un correo válido, por ejemplo tucorreo@gmail.com.', [userEmail]);
+      userEmail.focus();
+      return;
+    }
+    if (email.toLowerCase() !== emailConfirm.toLowerCase()) {
+      showEmailError('Los dos correos no coinciden. Revisalos: ahí te llega el preset.', [userEmailConfirm]);
+      userEmailConfirm.focus();
+      return;
+    }
+    
+    btnMpDirect.textContent = 'Generando pago...';
+    btnMpDirect.style.opacity = '0.7';
+    btnMpDirect.disabled = true;
+
+    try {
+      const res = await fetch('/comprar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          presets: currentPresetToBuy,
+          email: email
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        window.location.href = data.url;
+      } else {
+        alert(data.error || 'No se pudo crear el pago. Intentá nuevamente.');
+        resetPayButton();
+      }
+    } catch (err) {
+      alert('Error de conexión. Intentá nuevamente.');
+      resetPayButton();
+    }
+  });
+</script>
+
+<script>
+  // MI TOP 4: un vúmetro con foto por preset, y abajo el reproductor antes / después
+  (function () {
+    const topMezclas = [{"name":"JUANSSIN","raw":{"src":"Juanssin_raw.mp3","peaks":[0.31,0.37,0.64,0.32,0.46,0.41,0.36,0.34,0.36,0.43,0.39,0.28,0.27,0.33,0.3,0.32,0.27,0.23,0.82,0.85,0.82,0.87,0.76,0.72,0.64,0.39,0.38,0.36,0.38,0.38,0.62,0.85,0.78,0.57,0.27,0.28,0.28,0.2,0.83,0.89,0.83,1.0,0.82,0.57,0.64,0.59,0.49,0.36,0.43,0.49,0.69,0.9,0.82,0.53,0.85,0.88,0.79,0.68,0.94,0.89,0.84,0.84,0.77,0.6],"dur":9.654},"fx":{"src":"Juanssin.mp3","peaks":[0.32,0.35,0.32,0.31,0.35,0.34,0.33,0.32,0.34,0.33,0.3,0.36,0.32,0.33,0.28,0.32,0.27,0.47,0.98,0.88,0.94,0.92,0.83,0.75,0.59,0.34,0.32,0.35,0.34,0.33,0.98,0.89,0.74,0.31,0.32,0.33,0.29,0.88,0.93,0.92,0.94,0.85,0.62,0.36,0.33,0.4,0.28,0.35,0.43,0.84,0.97,0.89,0.44,1.0,0.93,0.84,0.84,0.94,0.87,0.95,0.89,0.84,0.34,0.08],"dur":9.875}},{"name":"CERO ASTERISCO (yo pray)","raw":{"src":"cero_yo_pray_raw.mp3","peaks":[0.59,0.57,0.53,0.53,0.54,0.52,0.58,0.33,0.56,0.6,0.5,0.47,0.49,0.49,0.3,0.46,0.57,0.59,0.55,0.56,0.91,0.91,0.8,0.63,0.49,0.17,0.21,1.0,0.92,0.82,0.65,0.75,0.94,0.91,0.94,0.94,0.96,0.93,0.87,0.92,0.88,0.72,0.57,0.45,0.31,0.78,0.95,0.89,0.75,0.6,0.94,0.95,0.78,0.51,0.5,0.52,0.54,0.94,0.91,0.84,0.63,0.55,0.29,0.19],"dur":12.768},"fx":{"src":"cero_yo_pray.mp3","peaks":[0.57,0.55,0.55,0.58,0.58,0.57,0.46,0.49,0.65,0.59,0.62,0.55,0.52,0.49,0.63,0.64,0.57,0.63,0.89,0.87,0.76,0.63,0.48,0.2,0.84,1.0,0.82,0.69,0.77,0.86,0.87,0.87,0.89,0.95,0.84,0.85,0.81,0.75,0.63,0.48,0.35,0.82,0.9,0.84,0.69,0.78,0.91,0.8,0.54,0.56,0.57,0.74,0.96,0.9,0.72,0.62,0.46,0.36,0.08,0.08,0.08,0.08,0.08,0.08],"dur":14.067}},{"name":"SHAKO","raw":{"src":"shako_raw.mp3","peaks":[0.08,0.08,0.86,0.95,0.8,0.65,0.87,0.95,0.83,0.75,0.91,0.67,0.51,0.37,0.26,0.81,0.57,0.44,0.3,0.84,0.52,0.21,0.41,0.89,0.8,0.66,0.64,0.89,0.87,0.81,0.86,0.82,0.47,0.42,0.37,0.59,0.77,0.47,0.46,0.67,0.72,0.45,0.33,0.86,0.81,0.48,0.35,0.88,0.69,0.34,0.33,0.96,0.77,0.46,0.28,1.0,0.72,0.42,0.38,0.65,0.23,0.08,0.08,0.08],"dur":12.339},"fx":{"src":"shako.mp3","peaks":[0.08,0.08,0.73,0.8,0.69,0.6,0.77,0.87,0.85,0.77,0.89,0.67,0.5,0.4,0.4,0.82,0.58,0.45,0.38,0.84,0.54,0.23,0.46,0.88,0.79,0.64,0.62,0.84,0.85,0.78,0.83,0.8,0.45,0.5,0.43,0.63,0.74,0.47,0.51,0.68,0.71,0.47,0.37,0.8,0.77,0.49,0.43,0.88,0.67,0.41,0.34,0.92,0.74,0.46,0.34,1.0,0.71,0.44,0.54,0.93,0.68,0.47,0.35,0.3],"dur":12.348}},{"name":"HUNTR","raw":{"src":"huntr_raw.mp3","peaks":[0.32,0.32,0.41,0.71,0.57,0.52,0.26,0.33,0.76,0.69,0.55,0.29,0.3,0.46,0.41,0.34,0.36,0.41,0.4,0.67,0.78,0.8,0.8,0.76,0.74,0.74,0.8,0.82,0.8,0.81,0.82,0.81,0.82,0.84,0.83,0.78,0.41,0.7,0.52,0.7,0.87,0.84,1.0,0.89,0.91,0.99,0.96,0.97,0.92,0.94,0.89,0.87,0.89,0.91,0.91,0.9,0.94,0.95,0.95,0.86,0.78,0.79,0.78,0.63],"dur":17.152},"fx":{"src":"huntr.mp3","peaks":[0.48,0.46,0.51,0.53,0.5,0.46,0.44,0.48,0.54,0.52,0.51,0.35,0.49,0.43,0.44,0.48,0.42,0.47,0.7,0.87,0.88,0.87,0.83,0.8,0.8,0.89,0.89,0.89,0.92,0.88,0.9,0.89,0.89,0.9,0.71,0.59,0.58,0.57,0.93,0.91,0.89,0.94,0.98,0.98,0.99,0.98,0.99,1.0,0.94,0.97,0.98,1.0,0.98,0.99,0.99,0.98,0.98,0.88,0.87,0.87,0.83,0.18,0.08,0.08],"dur":17.875}}];
+
+    const topList = document.getElementById('topList');
+    const ICON_PLAY  = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5l9 5.5-9 5.5z"/></svg>';
+    const ICON_PAUSE = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 1.5h3.2v11H2.5zM8.3 1.5h3.2v11H8.3z"/></svg>';
+    const MODES = ['raw', 'fx'];
+    const LABEL = { raw: 'Original', fx: 'Procesado' };
+    const rows = [];
+
+    const fmt = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    const active = (r) => r.audio[r.mode];
+    const isPlaying = (r) => MODES.some(k => !r.audio[k].paused);
+    const total = (r) => { const a = active(r); return (isFinite(a.duration) && a.duration > 0) ? a.duration : r.info[r.mode].dur; };
+
+    function paint(r) {
+      const d = total(r);
+      const frac = d ? Math.min(1, r.pos / d) : 0;
+      r.fill.style.clipPath = 'inset(0 ' + ((1 - frac) * 100) + '% 0 0)';
+      r.head.style.left = 'calc(' + (frac * 100) + '% - 1px)';
+      r.cur.textContent = fmt(r.pos);
+      r.tot.textContent = fmt(Math.round(d));
+      r.wave.setAttribute('aria-valuenow', Math.round(frac * 100));
+    }
+
+    function refreshUI(r) {
+      const on = isPlaying(r);
+      r.btn.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+      r.btn.setAttribute('aria-label', (on ? 'Pausar ' : 'Reproducir ') + r.name);
+      r.el.classList.toggle('playing', on);
+      if (on) startNeedles(); else r.needle.style.transform = '';
+    }
+
+    // La aguja del vúmetro sigue el nivel del audio mientras suena (usa los picos de la onda)
+    let needleLoop = false;
+    function startNeedles() {
+      if (needleLoop) return;
+      needleLoop = true;
+      const frame = () => {
+        let any = false;
+        rows.forEach(r => {
+          if (!isPlaying(r)) return;
+          any = true;
+          const pk = r.info[r.mode].peaks, d = total(r);
+          const x = Math.min(0.9999, Math.max(0, active(r).currentTime / d)) * (pk.length - 1);
+          const i = Math.floor(x), p = pk[i] + (pk[Math.min(pk.length - 1, i + 1)] - pk[i]) * (x - i);
+          r.needle.style.transform = 'rotate(' + (-40 + p * 66).toFixed(1) + 'deg)';
+        });
+        if (any) requestAnimationFrame(frame); else needleLoop = false;
+      };
+      requestAnimationFrame(frame);
+    }
+
+    function renderBars(r) {
+      const html = r.info[r.mode].peaks.map(p => '<i style="height:' + Math.round(p * 100) + '%"></i>').join('');
+      r.base.innerHTML = html;
+      r.fillBars.innerHTML = html;
+    }
+
+    function start(r) {
+      rows.forEach(x => {
+        if (x !== r) { x.token++; MODES.forEach(k => { if (!x.audio[k].paused) x.audio[k].pause(); }); }
+      });
+      const a = active(r);
+      const token = ++r.token;
+      const pos = r.pos;
+      const go = () => {
+        if (token !== r.token) return;
+        try { a.currentTime = Math.max(0, Math.min(pos, total(r) - 0.05)); } catch (e) {}
+        a.play().catch(() => refreshUI(r));
+      };
+      if (a.readyState >= 1) go();
+      else { a.addEventListener('loadedmetadata', go, { once: true }); a.load(); }
+    }
+
+    function setMode(r, mode) {
+      if (r.mode === mode) return;
+      const wasPlaying = isPlaying(r);
+      r.token++;
+      MODES.forEach(k => { if (!r.audio[k].paused) r.audio[k].pause(); });
+      r.mode = mode;
+      r.toggle.forEach(b => b.setAttribute('aria-checked', b.dataset.mode === mode ? 'true' : 'false'));
+      renderBars(r);
+      paint(r);
+      refreshUI(r);
+      if (wasPlaying) start(r);   // sigue desde el mismo segundo
+    }
+
+    // uid: número único de cada tarjeta (para los ids del SVG); i: posición en el top (0 a 3)
+    function buildTop(m, i, uid) {
+      const el = document.createElement('div');
+      el.className = 'mod mod-top';
+      el.style.setProperty('--lv', (4 + (i * 9) % 24) + 'deg');
+      el.innerHTML =
+        '<div class="vu"></div>' +
+        '<div class="mod-info"><div class="ch-name mod-name"></div><div class="mod-sub"><span class="mod-ch"></span><span class="ch-price">$12.000</span></div></div>' +
+        '<div class="tp">' +
+          '<div class="tp-line">' +
+            '<button type="button" class="tp-play"></button>' +
+            '<div class="tp-wave" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
+              '<div class="tp-bars tp-base"></div><div class="tp-bars tp-fill"></div><div class="tp-head"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="tp-meta">' +
+            '<div class="tp-toggle" role="radiogroup" aria-label="Versión">' +
+              '<button type="button" role="radio" data-mode="raw" aria-checked="true">Antes</button>' +
+              '<button type="button" role="radio" data-mode="fx" aria-checked="false">Después</button>' +
+            '</div>' +
+            '<span class="tp-time"><span class="cur">0:00</span> / <span class="tot">0:00</span></span>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="buy-btn">Comprar</button>';
+      el.querySelector('.vu').innerHTML = dialSVG('vt' + uid, m.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase());
+      el.querySelector('.mod-ch').textContent = 'TOP ' + String(i + 1).padStart(2, '0');
+      attachPhoto(el, m.name);
+      el.querySelector('.ch-name').textContent = m.name;
+      el.querySelector('.buy-btn').addEventListener('click', () => openIndividualModal(m.name));
+      registerRow(m.name, el);
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('.tp, .buy-btn')) return;
+        toggleCombo(m.name);
+      });
+
+      const audio = {};
+      MODES.forEach(k => { const a = new Audio(); a.preload = 'none'; a.src = m[k].src; audio[k] = a; });
+
+      const r = {
+        el, name: m.name, info: m, audio, mode: 'raw', pos: 0, token: 0,
+        needle: el.querySelector('.vu-needle'),
+        btn: el.querySelector('.tp-play'),
+        wave: el.querySelector('.tp-wave'),
+        base: el.querySelector('.tp-base'),
+        fillBars: el.querySelector('.tp-fill'),
+        fill: el.querySelector('.tp-fill'),
+        head: el.querySelector('.tp-head'),
+        cur: el.querySelector('.cur'),
+        tot: el.querySelector('.tot'),
+        toggle: Array.from(el.querySelectorAll('.tp-toggle button'))
+      };
+      r.wave.setAttribute('aria-label', 'Posición — ' + m.name);
+      rows.push(r);
+      renderBars(r);
+      refreshUI(r);
+      paint(r);
+
+      MODES.forEach(k => {
+        const a = audio[k];
+        a.addEventListener('play',  () => refreshUI(r));
+        a.addEventListener('pause', () => refreshUI(r));
+        a.addEventListener('error', () => refreshUI(r));
+        a.addEventListener('timeupdate', () => { if (a === active(r) && !a.paused) { r.pos = a.currentTime; paint(r); } });
+        a.addEventListener('loadedmetadata', () => { if (a === active(r)) paint(r); });
+        a.addEventListener('ended', () => { r.pos = 0; a.currentTime = 0; paint(r); refreshUI(r); });
+      });
+
+      r.btn.addEventListener('click', () => {
+        if (isPlaying(r)) { r.token++; MODES.forEach(k => audio[k].pause()); }
+        else start(r);
+      });
+
+      r.toggle.forEach(b => b.addEventListener('click', () => setMode(r, b.dataset.mode)));
+
+      r.wave.addEventListener('click', (e) => {
+        const rect = r.wave.getBoundingClientRect();
+        const frac = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        r.pos = frac * total(r);
+        paint(r);
+        start(r);
+      });
+
+      r.wave.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        r.pos = Math.max(0, Math.min(r.pos + (e.key === 'ArrowRight' ? 2 : -2), total(r) - 0.05));
+        if (isPlaying(r) && active(r).readyState >= 1) active(r).currentTime = r.pos;
+        paint(r);
+      });
+
+      topList.appendChild(el);
+    }
+    topMezclas.forEach((m, i) => buildTop(m, i, i));
+
+    // MI TOP 4 en movimiento: cinta infinita de derecha a izquierda. Con el mouse encima (o teclado / dedo) casi se
+    // queda quieta pero sigue avanzando muy lento; con una demo sonando va lenta; solo frena del todo si se abre la compra.
+    (function marquee() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // queda centrado y quieto
+      const track = topList;
+      const cards = rows.map(r => r.el), n = cards.length;
+      if (!n) return;
+      const GAP = 18, SPEED = 34;   // px por segundo (velocidad normal)
+      const SLOW = SPEED * 0.25;    // mientras suena una demo
+      const CRAWL = SPEED * 0.08;   // mouse encima / teclado / dedo: casi quieto, pero nunca frena del todo
+      const modal = document.getElementById('modalOverlay');
+      let W = 170, vw = 0, L = 0, offset = 0, vel = SPEED, last = 0, hoverOn = false, focusOn = false, holdUntil = 0;
+
+      track.classList.add('is-marquee');
+
+      function measure() {
+        vw = track.clientWidth || window.innerWidth;
+        W = cards[0].offsetWidth || 170;
+        // Solo las 4 de siempre, sin copias: la ventana por la que pasan es angosta y centrada,
+        // así quedan pegadas y nunca se ve un hueco cuando una sale por la izquierda y vuelve por la derecha.
+        track.style.maxWidth = (n * (W + GAP) - (W + GAP)) + 'px';
+        vw = track.clientWidth || vw;
+        const H = Math.max.apply(null, cards.map(c => c.offsetHeight)) || 0;
+        if (H) track.style.height = (H + 24) + 'px';
+        L = Math.max(n * (W + GAP), vw + W + GAP);   // largo del lazo: siempre cabe la pantalla entera
+      }
+      function place() {
+        for (let i = 0; i < n; i++) {
+          let x = (i * L / n + offset) % L;
+          if (x < 0) x += L;
+          cards[i].style.transform = 'translate3d(' + (x - W).toFixed(2) + 'px,0,0)';
+        }
+      }
+      function frame(t) {
+        const dt = Math.min(0.05, (t - last) / 1000 || 0);
+        last = t;
+        const near = hoverOn || focusOn || t < holdUntil;                  // mouse encima, teclado o dedo
+        const target = modal.classList.contains('active') ? 0              // ventana de compra abierta: quieto
+                     : near ? CRAWL                                        // encima: muy lentito
+                     : rows.some(isPlaying) ? SLOW                         // con una demo sonando: lento
+                     : SPEED;                                              // normal
+        vel += (target - vel) * (1 - Math.exp(-dt * 5));   // frena y arranca sin tirones
+        if (target === 0 && vel < 0.05) vel = 0;
+        offset -= vel * dt;
+        place();
+        requestAnimationFrame(frame);
+      }
+
+      track.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.closest && e.target.closest('.mod')) hoverOn = true; });
+      track.addEventListener('pointerout', e => {
+        if (e.pointerType !== 'mouse') return;
+        const to = e.relatedTarget;
+        if (!(to && to.closest && to.closest('.mod'))) hoverOn = false;
+      });
+      track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') holdUntil = performance.now() + 4000; });   // celular: se queda quieto un rato al tocar
+      track.addEventListener('pointerup',   e => { if (e.pointerType !== 'mouse') holdUntil = performance.now() + 2500; });
+      track.addEventListener('focusin',  e => { try { focusOn = e.target.matches(':focus-visible'); } catch (_) { focusOn = true; } });
+      track.addEventListener('focusout', () => { focusOn = false; });
+      window.addEventListener('resize', () => { measure(); place(); });
+      window.addEventListener('load', () => { measure(); place(); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); place(); });
+
+      measure();
+      offset = W + Math.round(vw * 0.06);   // arranca con el primero ya a la vista
+      place();
+      requestAnimationFrame(frame);
+    })();
+  })();
+</script>
+
+<script>
+  // Scroll suave: los links internos (#...) deslizan con una curva lenta al principio y al final
+  (function () {
+    const header = document.querySelector('header');
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0;
+    const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // easeInOutCubic
+
+    function slideTo(y) {
+      cancelAnimationFrame(raf);
+      const from = window.pageYOffset, dist = y - from;
+      if (reduce || Math.abs(dist) < 2) { window.scrollTo(0, y); return; }
+      const dur = Math.min(1500, Math.max(850, Math.abs(dist) * 0.55));
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / dur);
+        window.scrollTo(0, from + dist * ease(k));
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+    ['wheel', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, () => cancelAnimationFrame(raf), { passive: true }));   // si el usuario scrollea, se corta
+
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        const id = a.getAttribute('href').slice(1);
+        const target = id && document.getElementById(id);
+        if (!target) return;
+        e.preventDefault();
+        const pt = parseFloat(getComputedStyle(target).paddingTop) || 0;
+        const y = target.getBoundingClientRect().top + window.pageYOffset - header.offsetHeight - 6 + pt * 0.55;
+        slideTo(Math.max(0, y));
+        try { history.replaceState(null, '', '#' + id); } catch (_) {}
+      });
+    });
+  })();
+</script>
+</body>
+</html>
