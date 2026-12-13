@@ -259,7 +259,7 @@
 <section class="rack" id="rack">
   <div class="rack-head">
     <h2>Catálogo — $12.000 c/u</h2>
-    <span class="mono" id="count">25 presets</span>
+    <span class="mono" id="count">26 presets</span>
   </div>
   <div class="chips" id="chips" role="tablist" aria-label="Filtrar el catálogo">
     <button type="button" class="chip active" role="tab" aria-selected="true" data-f="all">Todos <b></b></button>
@@ -315,7 +315,7 @@
 
 <script>
   const presets = [
-    "AFKGOAT", "SLIMESANTI",
+    "KURAIMOKHA", "AFKGOAT", "SLIMESANTI",
     "CEROASTERISCO", "ENZOCEROBULTO", "ONEY1", "SALAS FLACO", "JOSHU JOSHU", 
     "ROJUU (salsa valentina)", "OSAMASON/NETTSPEND", "SARAMALACARA x CAPOXXO", 
     "ZELL 2.0", "STARBOY/GUNNR", "NEW JAZZ (underaiki)", "TURROBABY", 
@@ -541,7 +541,7 @@
     "ZELL", "ZELL 2.0", "SARAMALACARA x CAPOXXO", "SARAMALACARA", "NEW JAZZ (underaiki)", "SWAGGERBOYZ",
     "HYPERPOP (CAPOXXO)", "PLUGGNB", "ONEY1", "DETROIT (mechayrxmeo)", "GLOOSITO (DETROIT)", "C.R.O"
   ];
-  const NUEVOS = ["AFKGOAT", "SLIMESANTI"];   // lo último que subiste: en "Todos" salen primero
+  const NUEVOS = ["KURAIMOKHA", "AFKGOAT", "SLIMESANTI"];   // lo último que subiste: en "Todos" salen primero
   const isKnown = n => CONOCIDOS.includes(n);
   const ORDERED = NUEVOS.concat(presets.filter(n => isKnown(n) && !NUEVOS.includes(n)), presets.filter(n => !isKnown(n) && !NUEVOS.includes(n)));   // "Todos": nuevos, conocidos, under
 
